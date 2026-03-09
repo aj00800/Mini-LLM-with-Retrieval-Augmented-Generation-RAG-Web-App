@@ -1,0 +1,516 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document Q&A System</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background: #f5f5f5;
+            padding: 20px;
+            max-width: 900px;
+            margin: 0 auto;
+        }
+
+        .container {
+            background: white;
+            border-radius: 8px;
+            padding: 30px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            margin-bottom: 20px;
+        }
+
+        h1 {
+            color: #333;
+            margin-bottom: 30px;
+            text-align: center;
+        }
+
+        h2 {
+            color: #555;
+            margin-bottom: 20px;
+            font-size: 1.2rem;
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        /* Login Section */
+        .login-box {
+            max-width: 400px;
+            margin: 50px auto;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 5px;
+            color: #555;
+            font-weight: 500;
+        }
+
+        input[type="text"],
+        input[type="password"],
+        textarea {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            font-size: 14px;
+        }
+
+        input:focus,
+        textarea:focus {
+            outline: none;
+            border-color: #4CAF50;
+        }
+
+        textarea {
+            resize: vertical;
+            min-height: 100px;
+            font-family: Arial, sans-serif;
+        }
+
+        button {
+            background: #4CAF50;
+            color: white;
+            padding: 12px 24px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 500;
+            width: 100%;
+        }
+
+        button:hover {
+            background: #45a049;
+        }
+
+        button:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+        }
+
+        /* Upload Section */
+        .upload-area {
+            border: 2px dashed #ddd;
+            border-radius: 4px;
+            padding: 30px;
+            text-align: center;
+            margin-bottom: 15px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .upload-area:hover {
+            border-color: #4CAF50;
+            background: #f9f9f9;
+        }
+
+        input[type="file"] {
+            display: none;
+        }
+
+        .file-info {
+            margin-top: 10px;
+            padding: 10px;
+            background: #f0f0f0;
+            border-radius: 4px;
+            font-size: 14px;
+        }
+
+        /* Answer Section */
+        .answer-box {
+            background: #f9f9f9;
+            border-left: 4px solid #4CAF50;
+            padding: 20px;
+            border-radius: 4px;
+            margin-top: 20px;
+        }
+
+        .answer-box h3 {
+            color: #333;
+            margin-bottom: 10px;
+        }
+
+        .answer-text {
+            color: #555;
+            line-height: 1.6;
+            white-space: pre-wrap;
+        }
+
+        /* Messages */
+        .message {
+            padding: 12px;
+            border-radius: 4px;
+            margin-bottom: 15px;
+        }
+
+        .message.success {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+
+        .message.error {
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+
+        .message.info {
+            background: #d1ecf1;
+            color: #0c5460;
+            border: 1px solid #bee5eb;
+        }
+
+        /* Loading */
+        .loading {
+            text-align: center;
+            color: #666;
+            padding: 20px;
+        }
+
+        .user-info {
+            text-align: right;
+            color: #666;
+            margin-bottom: 20px;
+            font-size: 14px;
+        }
+
+        .logout-btn {
+            background: #dc3545;
+            width: auto;
+            padding: 8px 16px;
+            font-size: 12px;
+            display: inline-block;
+            margin-left: 10px;
+        }
+
+        .logout-btn:hover {
+            background: #c82333;
+        }
+
+        .hint {
+            font-size: 12px;
+            color: #999;
+            margin-top: 5px;
+        }
+    </style>
+</head>
+<body>
+    <!-- Login Screen -->
+    <div id="loginScreen" class="container login-box">
+        <h1>Document Q&A System</h1>
+        
+        <div id="loginMessage"></div>
+        
+        <form id="loginForm">
+            <div class="form-group">
+                <label>Username</label>
+                <input type="text" id="username" required>
+            </div>
+            
+            <div class="form-group">
+                <label>Password</label>
+                <input type="password" id="password" required>
+            </div>
+            
+            <button type="submit" id="loginBtn">Login</button>
+        </form>
+        
+        <div class="hint" style="margin-top: 20px; text-align: center;">
+            Demo: alice/admin123 or bob/user123
+        </div>
+    </div>
+
+    <!-- Main App -->
+    <div id="mainApp" class="hidden">
+        <h1>Document Q&A System</h1>
+        
+        <div class="user-info">
+            Logged in as: <strong id="currentUser"></strong>
+            <button class="logout-btn" onclick="logout()">Logout</button>
+        </div>
+        
+        <div id="appMessage"></div>
+
+        <!-- Upload Section (Admin Only) -->
+        <div id="uploadSection" class="container hidden">
+            <h2>Upload Document</h2>
+            
+            <div class="upload-area" onclick="document.getElementById('fileInput').click()">
+                <p>📄 Click to select a file or drag & drop</p>
+                <p style="font-size: 12px; color: #999; margin-top: 10px;">PDF, TXT, or DOCX</p>
+            </div>
+            
+            <input type="file" id="fileInput" accept=".pdf,.txt,.docx">
+            <div id="fileInfo" class="file-info hidden"></div>
+            
+            <button id="uploadBtn" onclick="uploadFile()" disabled>Upload Document</button>
+        </div>
+
+        <!-- Query Section -->
+        <div class="container">
+            <h2>Ask a Question</h2>
+            
+            <div class="form-group">
+                <textarea id="questionInput" placeholder="Type your question here..."></textarea>
+            </div>
+            
+            <button id="askBtn" onclick="askQuestion()">Get Answer</button>
+            
+            <div id="answerSection" class="hidden">
+                <div class="answer-box">
+                    <h3>Answer:</h3>
+                    <div class="answer-text" id="answerText"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const API_BASE = 'http://localhost:8000';
+        let authToken = null;
+        let currentUserData = null;
+        let selectedFile = null;
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', () => {
+            const token = localStorage.getItem('authToken');
+            const userData = localStorage.getItem('userData');
+            
+            if (token && userData) {
+                authToken = token;
+                currentUserData = JSON.parse(userData);
+                showMainApp();
+            }
+
+            // Event listeners
+            document.getElementById('loginForm').addEventListener('submit', login);
+            document.getElementById('fileInput').addEventListener('change', handleFileSelect);
+            document.getElementById('questionInput').addEventListener('keydown', (e) => {
+                if (e.key === 'Enter' && e.ctrlKey) askQuestion();
+            });
+
+            // Drag and drop
+            const uploadArea = document.querySelector('.upload-area');
+            if (uploadArea) {
+                uploadArea.addEventListener('dragover', (e) => {
+                    e.preventDefault();
+                    uploadArea.style.borderColor = '#4CAF50';
+                });
+                uploadArea.addEventListener('dragleave', () => {
+                    uploadArea.style.borderColor = '#ddd';
+                });
+                uploadArea.addEventListener('drop', (e) => {
+                    e.preventDefault();
+                    uploadArea.style.borderColor = '#ddd';
+                    selectedFile = e.dataTransfer.files[0];
+                    showSelectedFile();
+                });
+            }
+        });
+
+        // Login
+        async function login(e) {
+            e.preventDefault();
+            
+            const username = document.getElementById('username').value;
+            const password = document.getElementById('password').value;
+            const loginBtn = document.getElementById('loginBtn');
+            
+            loginBtn.disabled = true;
+            loginBtn.textContent = 'Logging in...';
+            
+            try {
+                const response = await fetch(`${API_BASE}/login`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ username, password })
+                });
+                
+                const data = await response.json();
+                
+                if (response.ok) {
+                    authToken = data.access_token;
+                    currentUserData = data.user;
+                    
+                    localStorage.setItem('authToken', authToken);
+                    localStorage.setItem('userData', JSON.stringify(currentUserData));
+                    
+                    showMessage('loginMessage', 'Login successful!', 'success');
+                    setTimeout(showMainApp, 500);
+                } else {
+                    showMessage('loginMessage', data.detail || 'Login failed', 'error');
+                    loginBtn.disabled = false;
+                    loginBtn.textContent = 'Login';
+                }
+            } catch (error) {
+                showMessage('loginMessage', 'Cannot connect to server. Make sure it is running.', 'error');
+                loginBtn.disabled = false;
+                loginBtn.textContent = 'Login';
+            }
+        }
+
+        function logout() {
+            localStorage.removeItem('authToken');
+            localStorage.removeItem('userData');
+            authToken = null;
+            currentUserData = null;
+            
+            document.getElementById('mainApp').classList.add('hidden');
+            document.getElementById('loginScreen').classList.remove('hidden');
+            document.getElementById('loginForm').reset();
+        }
+
+        function showMainApp() {
+            document.getElementById('loginScreen').classList.add('hidden');
+            document.getElementById('mainApp').classList.remove('hidden');
+            
+            document.getElementById('currentUser').textContent = currentUserData.username;
+            
+            // Show upload section only for admin
+            if (currentUserData.role === 'admin') {
+                document.getElementById('uploadSection').classList.remove('hidden');
+            }
+        }
+
+        // File Upload
+        function handleFileSelect(e) {
+            selectedFile = e.target.files[0];
+            showSelectedFile();
+        }
+
+        function showSelectedFile() {
+            const fileInfo = document.getElementById('fileInfo');
+            const uploadBtn = document.getElementById('uploadBtn');
+            
+            if (selectedFile) {
+                const fileSize = (selectedFile.size / 1024).toFixed(2);
+                fileInfo.textContent = `Selected: ${selectedFile.name} (${fileSize} KB)`;
+                fileInfo.classList.remove('hidden');
+                uploadBtn.disabled = false;
+            }
+        }
+
+        async function uploadFile() {
+            if (!selectedFile) return;
+            
+            const uploadBtn = document.getElementById('uploadBtn');
+            uploadBtn.disabled = true;
+            uploadBtn.textContent = 'Uploading...';
+            
+            const formData = new FormData();
+            formData.append('file', selectedFile);
+            
+            try {
+                const response = await fetch(`${API_BASE}/upload`, {
+                    method: 'POST',
+                    headers: { 'Authorization': `Bearer ${authToken}` },
+                    body: formData
+                });
+                
+                const data = await response.json();
+                
+                if (response.ok) {
+                    showMessage('appMessage', `✓ Uploaded successfully! Processed ${data.chunks_count} chunks.`, 'success');
+                    
+                    // Reset
+                    document.getElementById('fileInput').value = '';
+                    document.getElementById('fileInfo').classList.add('hidden');
+                    selectedFile = null;
+                    uploadBtn.disabled = true;
+                    uploadBtn.textContent = 'Upload Document';
+                } else {
+                    // Check for authentication errors
+                    if (response.status === 401 || response.status === 403) {
+                        showMessage('appMessage', 'Session expired. Please login again.', 'error');
+                        setTimeout(logout, 2000);
+                    } else {
+                        showMessage('appMessage', data.detail || 'Upload failed', 'error');
+                    }
+                    uploadBtn.disabled = false;
+                    uploadBtn.textContent = 'Upload Document';
+                }
+            } catch (error) {
+                showMessage('appMessage', 'Upload error: ' + error.message, 'error');
+                uploadBtn.disabled = false;
+                uploadBtn.textContent = 'Upload Document';
+            }
+        }
+
+        // Query
+        async function askQuestion() {
+            const question = document.getElementById('questionInput').value.trim();
+            
+            if (!question) {
+                showMessage('appMessage', 'Please enter a question', 'error');
+                return;
+            }
+            
+            const askBtn = document.getElementById('askBtn');
+            askBtn.disabled = true;
+            askBtn.textContent = 'Thinking...';
+            
+            document.getElementById('answerSection').classList.add('hidden');
+            
+            try {
+                const response = await fetch(`${API_BASE}/query`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${authToken}`
+                    },
+                    body: JSON.stringify({ question })
+                });
+                
+                const data = await response.json();
+                
+                if (response.ok) {
+                    document.getElementById('answerText').textContent = data.answer;
+                    document.getElementById('answerSection').classList.remove('hidden');
+                    
+                    // Scroll to answer
+                    document.getElementById('answerSection').scrollIntoView({ 
+                        behavior: 'smooth', 
+                        block: 'nearest' 
+                    });
+                } else {
+                    // Check for authentication errors
+                    if (response.status === 401 || response.status === 403) {
+                        showMessage('appMessage', 'Session expired. Please login again.', 'error');
+                        setTimeout(logout, 2000);
+                    } else {
+                        showMessage('appMessage', data.detail || 'Query failed', 'error');
+                    }
+                }
+            } catch (error) {
+                showMessage('appMessage', 'Error: ' + error.message, 'error');
+            } finally {
+                askBtn.disabled = false;
+                askBtn.textContent = 'Get Answer';
+            }
+        }
+
+        // Utility
+        function showMessage(elementId, message, type) {
+            const messageDiv = document.getElementById(elementId);
+            messageDiv.innerHTML = `<div class="message ${type}">${message}</div>`;
+            setTimeout(() => { messageDiv.innerHTML = ''; }, 5000);
+        }
+    </script>
+</body>
+</html>
